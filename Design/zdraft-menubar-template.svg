@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">zdraft menu bar template</title>
+  <desc id="desc">A black swan in rising flight, optically adjusted for an 18-point menu bar with a wider wing channel and a stronger neck. Transparent background.</desc>
+  <!-- Extra vertical room, a broader neck, and an open rounded wing channel
+       preserve the refined swan silhouette at 18 points. Keep this optical
+       geometry separate from the full-size brand mark. -->
+  <g id="swan-artwork" transform="translate(12 15) scale(0.338 0.44)" fill="#000000">
+    <path d="
+      M 264 770
+      C 340 790 438 788 520 762
+      C 383 777 254 698 178 612
+      C 126 552 81 478 113 436
+      C 132 404 166 390 194 392
+      C 271 392 332 454 374 516
+      C 421 589 460 676 535 739
+      C 552 756 584 731 565 711
+      C 487 632 451 547 421 457
+      C 387 362 358 244 391 187
+      C 420 137 481 165 532 196
+      C 624 253 680 361 722 453
+      C 762 541 794 621 850 584
+      C 982 496 1117 400 1167 322
+      C 1179 292 1198 275 1225 278
+      C 1241 276 1257 284 1269 296
+      C 1295 292 1327 276 1345 272
+      C 1360 269 1365 283 1353 293
+      C 1287 338 1213 402 1145 469
+      C 1041 561 930 667 874 745
+      C 818 825 735 881 584 889
+      C 465 894 346 840 264 770 Z
+    "/>
+  </g>
+</svg>

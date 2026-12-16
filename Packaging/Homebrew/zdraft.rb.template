@@ -1,0 +1,33 @@
+# typed: strict
+# frozen_string_literal: true
+
+cask "zdraft" do
+  version "__VERSION__"
+  sha256 "__SHA256__"
+
+  url "https://zdraft.app/downloads/zdraft-#{version}.dmg"
+  name "zdraft"
+  desc "Local writing workspace with optional polishing and translation"
+  homepage "https://zdraft.app"
+
+  auto_updates true
+  conflicts_with cask: ["draft-buffer", "little-swan"]
+  depends_on macos: :sonoma
+
+  app "zdraft.app"
+
+  uninstall quit: "com.bearwang.zdraft.app"
+
+  # Also remove retained pre-rename data when the user explicitly requests zap.
+  zap trash: [
+    "~/Library/Application Support/zdraft",
+    "~/Library/Preferences/com.bearwang.zdraft.app.plist",
+    "~/Library/Application Support/DraftBuffer",
+    "~/Library/Application Support/Little Swan",
+    "~/Library/Preferences/com.bearwang.draftbuffer.app.plist",
+    "~/Library/Preferences/com.bearwang.draftbuffer.plist",
+    "~/Library/Preferences/com.bearwang.littleswan.app.plist",
+    "~/Library/Preferences/com.bearwang.littleswan.plist",
+  ]
+
+end

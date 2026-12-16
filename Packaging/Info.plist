@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>zdraft</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.bearwang.zdraft.app</string>
+	<key>CFBundleDisplayName</key>
+	<string>zdraft</string>
+	<key>CFBundleIconFile</key>
+	<string>zdraft</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>zdraft</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<false/>
+	<!-- Build metadata keeps production and development identity and storage explicit. -->
+	<key>ZDraftGitCommit</key>
+	<string>unknown</string>
+	<key>ZDraftGitCommitDate</key>
+	<string></string>
+	<key>ZDraftGitDirty</key>
+	<false/>
+	<key>ZDraftBuildChannel</key>
+	<string>production</string>
+	<key>ZDraftApplicationSupportDirectory</key>
+	<string>zdraft</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Bear Wang</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.bearwang.zdraft.draft-order</string>
+			<key>UTTypeDescription</key>
+			<string>zdraft draft order</string>
+			<key>UTTypeConformsTo</key>
+			<array><string>public.data</string></array>
+		</dict>
+	</array>
+</dict>
+</plist>
