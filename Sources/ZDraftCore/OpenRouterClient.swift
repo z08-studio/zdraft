@@ -98,7 +98,7 @@ struct OpenRouterClient: Sendable {
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
             return try await stream.generate(urlRequest: request, budget: budget, outputPolicy: outputPolicy, onProgress: onProgress)
         }
-        request.setValue("zdraft", forHTTPHeaderField: "X-OpenRouter-Title")
+        request.setValue(ApplicationEnvironment.productName, forHTTPHeaderField: "X-OpenRouter-Title")
         let model = connection.model
         // Gemini 3.8 Flash supports low/medium/high only and cannot turn thinking off.
         // Completion budgets include its mandatory reasoning; exclude hides, not disables it.

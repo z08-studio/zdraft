@@ -35,7 +35,7 @@ public enum TranslationPromptBuilder {
     }
     private enum CatalogError: LocalizedError {
         case unavailable
-        var errorDescription: String? { "The translation instructions could not be loaded. Reinstall this build of zdraft." }
+        var errorDescription: String? { "The translation instructions could not be loaded. Reinstall this build of zDraft." }
     }
 
     private static let catalog: Result<Catalog, Error> = Result {

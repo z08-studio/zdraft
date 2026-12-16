@@ -14,7 +14,7 @@ public enum ApplicationUpdateCheckerError: LocalizedError, Equatable {
         case .invalidResponse:
             "The update server returned an invalid response."
         case .unavailable:
-            "zdraft could not determine the latest available version."
+            "zDraft could not determine the latest available version."
         }
     }
 }

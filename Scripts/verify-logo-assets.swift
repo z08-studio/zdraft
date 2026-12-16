@@ -225,7 +225,7 @@ func verifyICNS() throws {
 
 do {
     try verifySVG("zdraft-mark.svg")
-    print("verified zdraft brand mark SVG")
+    print("verified zDraft brand mark SVG")
 
     let assets: [(name: String, blackOnly: Bool, perimeter: PerimeterExpectation)] = [
         ("zdraft-icon", false, .opaqueFullBleed),

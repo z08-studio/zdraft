@@ -27,7 +27,9 @@ trap cleanup EXIT
 mkdir "$mount_root/volume"
 hdiutil attach -readonly -nobrowse -mountpoint "$mount_root/volume" "$dmg" >/dev/null
 mounted=true
-app="$mount_root/volume/zdraft.app"
+app="$mount_root/volume/zDraft.app"
+# HFS+ lookups ignore case. Check the actual entry that Finder displays.
+[[ "$(find "$mount_root/volume" -mindepth 1 -maxdepth 1 -name '*.app' -exec basename {} \;)" == zDraft.app ]]
 [[ -d "$app" && -L "$mount_root/volume/Applications" ]]
 [[ "$(readlink "$mount_root/volume/Applications")" == /Applications ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" == "$version" ]]

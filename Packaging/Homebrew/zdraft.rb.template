@@ -6,7 +6,7 @@ cask "zdraft" do
   sha256 "__SHA256__"
 
   url "https://zdraft.app/downloads/zdraft-#{version}.dmg"
-  name "zdraft"
+  name "zDraft"
   desc "Local writing workspace with optional polishing and translation"
   homepage "https://zdraft.app"
 
@@ -14,7 +14,7 @@ cask "zdraft" do
   conflicts_with cask: ["draft-buffer", "little-swan"]
   depends_on macos: :sonoma
 
-  app "zdraft.app"
+  app "zDraft.app"
 
   uninstall quit: "com.bearwang.zdraft.app"
 

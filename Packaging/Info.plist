@@ -9,13 +9,13 @@
 	<key>CFBundleIdentifier</key>
 	<string>com.bearwang.zdraft.app</string>
 	<key>CFBundleDisplayName</key>
-	<string>zdraft</string>
+	<string>zDraft</string>
 	<key>CFBundleIconFile</key>
 	<string>zdraft</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>zdraft</string>
+	<string>zDraft</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -50,7 +50,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>com.bearwang.zdraft.draft-order</string>
 			<key>UTTypeDescription</key>
-			<string>zdraft draft order</string>
+			<string>zDraft draft order</string>
 			<key>UTTypeConformsTo</key>
 			<array><string>public.data</string></array>
 		</dict>

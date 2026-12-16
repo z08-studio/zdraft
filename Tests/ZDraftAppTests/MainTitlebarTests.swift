@@ -6,6 +6,13 @@ import XCTest
 
 @MainActor
 final class MainTitlebarTests: XCTestCase {
+    func testBrandSpellingAcrossBuilds() {
+        XCTAssertEqual(ApplicationEnvironment.productName, "zDraft")
+        XCTAssertEqual(ApplicationEnvironment.productDisplayName(isDevelopment: false), "zDraft")
+        XCTAssertEqual(ApplicationEnvironment.productDisplayName(isDevelopment: true), "zDraft Dev")
+        XCTAssertEqual(MainPanelTitleView.windowTitle, ApplicationEnvironment.current.displayName)
+    }
+
     func testNativeToolbarPreservesContentSizeAndCentersBothAccessories() throws {
         let fixture = try MainTitlebarFixture()
         defer { fixture.cleanUp() }

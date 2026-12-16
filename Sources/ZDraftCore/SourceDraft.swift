@@ -253,7 +253,7 @@ public struct SourceDraftCollection: Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         guard version <= Self.currentVersion else {
-            throw DecodingError.dataCorruptedError(forKey: .version, in: container, debugDescription: "This draft workspace requires a newer zdraft.")
+            throw DecodingError.dataCorruptedError(forKey: .version, in: container, debugDescription: "This draft workspace requires a newer zDraft.")
         }
         self.init(
             version: version,

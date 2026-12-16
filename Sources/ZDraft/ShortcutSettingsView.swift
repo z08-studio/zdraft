@@ -26,15 +26,15 @@ struct ShortcutSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if configStore.environment.isDevelopment {
-                    Text("These settings apply to zdraft Dev.")
+                    Text("These settings apply to zDraft Dev.")
                         .font(ZDraftTheme.Typography.helper)
                         .foregroundStyle(ZDraftTheme.Palette.textSecondary)
                 }
-                Text("Switch to zdraft with Command-Tab or the Dock. Command-W closes a window; Command-M minimizes it.")
+                Text("Switch to zDraft with Command-Tab or the Dock. Command-W closes a window; Command-M minimizes it.")
                     .font(ZDraftTheme.Typography.helper)
                     .foregroundStyle(ZDraftTheme.Palette.textSecondary)
                 group(
-                    "Inside zdraft",
+                    "Inside zDraft",
                     subtitle: "Available in the main writing window.",
                     actions: [.polish, .translate, .toggleToDo, .newMessage, .quickSwitcher, .nextMessage, .previousMessage, .resetWindow]
                 )

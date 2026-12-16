@@ -6,6 +6,7 @@ plist="$app/Contents/Info.plist"
 read_plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
 [[ "$(read_plist CFBundleIdentifier)" == com.bearwang.zdraft.app ]]
 [[ "$(read_plist ZDraftBuildChannel)" == production ]]
+[[ "$(read_plist CFBundleName)" == zDraft && "$(read_plist CFBundleDisplayName)" == zDraft ]]
 [[ "$(read_plist ZDraftApplicationSupportDirectory)" == zdraft ]]
 [[ "$(read_plist CFBundleShortVersionString)" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
 build="$(bash "$(dirname "$0")/mac-build-number.sh" "$(read_plist CFBundleShortVersionString)")"

@@ -47,8 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         } catch {
             // Never create an empty destination that would hide the source on the next launch.
             stopLaunch(
-                message: "zdraft could not migrate your existing data.",
-                detail: "Your existing data has not been replaced. Resolve the issue below, then open zdraft again.\n\n\(error.localizedDescription)"
+                message: "zDraft could not migrate your existing data.",
+                detail: "Your existing data has not been replaced. Resolve the issue below, then open zDraft again.\n\n\(error.localizedDescription)"
             )
             return
         }
@@ -183,13 +183,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             alert.messageText = "Your latest draft changes could not be saved."
             if updates.restarting {
                 updates.terminationCancelled()
-                alert.informativeText = "The update has been paused. Save your changes before restarting zdraft.\n\n"
+                alert.informativeText = "The update has been paused. Save your changes before restarting zDraft.\n\n"
                     + (sourceDraftStore.lastError ?? "The local workspace is unavailable.")
                 alert.addButton(withTitle: "Keep Open")
                 alert.runModal()
                 return .terminateCancel
             }
-            alert.informativeText = "Keep zdraft open to copy your text or resolve the save error, then try quitting again. Quitting now will discard any unsaved changes.\n\n"
+            alert.informativeText = "Keep zDraft open to copy your text or resolve the save error, then try quitting again. Quitting now will discard any unsaved changes.\n\n"
                 + (sourceDraftStore.lastError ?? "The local workspace is unavailable.")
             alert.addButton(withTitle: "Keep Open")
             alert.addButton(withTitle: "Quit Without Saving")

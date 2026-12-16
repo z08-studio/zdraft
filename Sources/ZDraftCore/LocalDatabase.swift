@@ -70,7 +70,7 @@ public final class LocalDatabase {
         }
         guard try loadSourceDraftCollection() == persistedExpected else {
             throw LocalDatabaseError.operationFailed(
-                "The workspace changed in another app instance. Copy any unsaved edits, then reopen zdraft."
+                "The workspace changed in another app instance. Copy any unsaved edits, then reopen zDraft."
             )
         }
     }
@@ -151,7 +151,7 @@ public final class LocalDatabase {
             // not remove Messages added to this Session after it loaded the workspace.
             guard currentMessages.count == drafts.count,
                   Set(currentMessages.map(\.id)) == Set(drafts.map(\.id)) else {
-                throw LocalDatabaseError.operationFailed("This session changed. Reopen zdraft before archiving it.")
+                throw LocalDatabaseError.operationFailed("This session changed. Reopen zDraft before archiving it.")
             }
             for draft in drafts {
                 try writeArchivedDraft(
@@ -343,7 +343,7 @@ public final class LocalDatabase {
         guard status == SQLITE_ROW else { throw error(status: status, operation: "read local database version") }
         let version = sqlite3_column_int(statement, 0)
         guard version <= 4 else {
-            throw LocalDatabaseError.operationFailed("This database requires a newer version of Zdraft. Update the app to open your local data.")
+            throw LocalDatabaseError.operationFailed("This database requires a newer version of zDraft. Update the app to open your local data.")
         }
         return version
     }

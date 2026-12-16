@@ -434,7 +434,7 @@ struct SettingsView: View {
                     .foregroundStyle(ZDraftTheme.Palette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
-                    TextField("Correct term (e.g. zdraft, Bear Wang)", text: $newVocabularyTerm)
+                    TextField("Correct term (e.g. zDraft, Bear Wang)", text: $newVocabularyTerm)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit(appendNewVocabularyTerm)
 
@@ -630,7 +630,7 @@ struct SettingsView: View {
                     }
                     if updates.isEnabled {
                         if let prepared = updates.prepared {
-                            Text("zdraft \(prepared.version) is ready. It will install when you quit.")
+                            Text("zDraft \(prepared.version) is ready. It will install when you quit.")
                                 .font(ZDraftTheme.Typography.helper)
                                 .foregroundStyle(ZDraftTheme.Palette.textSecondary)
                         }
@@ -668,7 +668,7 @@ struct SettingsView: View {
                     .foregroundStyle(ZDraftTheme.Palette.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Help shape zdraft")
+                    Text("Help shape zDraft")
                         .font(.system(size: 17, weight: .semibold))
                     Text("Found a bug or have an idea? We'd love to hear it.")
                         .foregroundStyle(ZDraftTheme.Palette.textSecondary)
@@ -894,7 +894,7 @@ enum SettingsTab: String, Identifiable {
     }
     var subtitle: String {
         switch self {
-        case .general: "Choose how zdraft looks and how the main window behaves."
+        case .general: "Choose how zDraft looks and how the main window behaves."
         case .translate: "Choose the target language and clipboard behavior."
         case .polish: "Make your message clearer while preserving its meaning."
         case .providers: "Choose which service handles Polish and Translate."
@@ -933,10 +933,10 @@ private enum UpdateCheckState {
 
     var message: String {
         switch self {
-        case .idle: "Check whether a newer zdraft version is available."
+        case .idle: "Check whether a newer zDraft version is available."
         case .checking: "Checking the latest published version…"
-        case .upToDate(let version): "zdraft \(version) is up to date."
-        case .available(let version): "zdraft \(version) is available."
+        case .upToDate(let version): "zDraft \(version) is up to date."
+        case .available(let version): "zDraft \(version) is available."
         case .failed(let message): message
         }
     }

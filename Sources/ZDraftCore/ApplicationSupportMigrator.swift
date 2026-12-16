@@ -10,7 +10,7 @@ public enum ApplicationSupportMigrationError: LocalizedError, Equatable {
         case .unsafeDirectory(let path):
             "The data path must be a real directory, not a symbolic link or file: \(path)"
         case .legacyApplicationRunning:
-            "Quit the previous DraftBuffer or Little Swan app for this build channel, then reopen zdraft to migrate its data."
+            "Quit the previous DraftBuffer or Little Swan app for this build channel, then reopen zDraft to migrate its data."
         }
     }
 }

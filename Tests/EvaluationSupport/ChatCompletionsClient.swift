@@ -172,7 +172,7 @@ public final class ChatCompletionsClient: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         if configuration.provider == .openRouter {
-            request.setValue("zdraft", forHTTPHeaderField: "X-OpenRouter-Title")
+            request.setValue(ApplicationEnvironment.productName, forHTTPHeaderField: "X-OpenRouter-Title")
         }
 
         request.httpBody = try encoder.encode(

@@ -1,6 +1,12 @@
 import Foundation
 
 public struct ApplicationEnvironment: Equatable, Sendable {
+    public static let productName = "zDraft"
+
+    public static func productDisplayName(isDevelopment: Bool) -> String {
+        isDevelopment ? "\(productName) Dev" : productName
+    }
+
     public static let currentBundleIdentifierPrefix = "com.bearwang.zdraft"
     public static let previousBundleIdentifierPrefix = "com.bearwang.draftbuffer"
     public static let legacyBundleIdentifierPrefix = "com.bearwang.littleswan"
@@ -37,7 +43,7 @@ public struct ApplicationEnvironment: Equatable, Sendable {
 
         displayName = Self.stringValue(forKey: "CFBundleDisplayName", in: infoDictionary)
             ?? Self.stringValue(forKey: "CFBundleName", in: infoDictionary)
-            ?? (buildChannel == .development ? "zdraft Dev" : "zdraft")
+            ?? Self.productDisplayName(isDevelopment: buildChannel == .development)
         bundleIdentifier = Self.stringValue(forKey: "CFBundleIdentifier", in: infoDictionary)
             ?? (buildChannel == .development
                 ? "com.bearwang.zdraft.dev"

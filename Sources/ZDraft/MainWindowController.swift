@@ -404,7 +404,7 @@ private struct UpdateReminder: View {
                 .foregroundStyle(ZDraftTheme.Palette.textSecondary)
             Button("Later", action: updates.deferRestart)
                 .buttonStyle(.plain)
-                .help("Install when you quit zdraft")
+                .help("Install when you quit zDraft")
             Button("Restart to Update", action: updates.performAction)
                 .buttonStyle(.borderedProminent)
                 .tint(ZDraftTheme.Palette.accent)

@@ -14,7 +14,7 @@ class GhostTextView: NSTextView {
 
     var snapshot: TextInputSnapshot {
         TextInputSnapshot(bundleIdentifier: ApplicationEnvironment.current.bundleIdentifier,
-                          applicationName: "zdraft", text: string, selection: selectedRange())
+                          applicationName: ApplicationEnvironment.productName, text: string, selection: selectedRange())
     }
 
     // The source and translation share a scroll view. Reserve preview space in the

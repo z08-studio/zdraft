@@ -1315,7 +1315,7 @@ func testChatCompletionsClientBuildsRequestsForEveryProvider() async throws {
             precondition(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
             precondition(
                 request.value(forHTTPHeaderField: "X-OpenRouter-Title")
-                    == (provider == .openRouter ? "zdraft" : nil)
+                    == (provider == .openRouter ? "zDraft" : nil)
             )
 
             let body = try JSONSerialization.jsonObject(with: requestBodyData(request)) as? [String: Any]
@@ -2217,14 +2217,14 @@ func testDraftHistoryAndMemoryCommitTogether() throws {
 func testApplicationEnvironmentSeparatesDevelopmentFromProduction() {
     let development = ApplicationEnvironment(infoDictionary: [
         "ZDraftBuildChannel": "development",
-        "CFBundleDisplayName": "zdraft Dev",
+        "CFBundleDisplayName": "zDraft Dev",
         "CFBundleIdentifier": "com.bearwang.zdraft.dev",
         "ZDraftApplicationSupportDirectory": "zdraft Dev"
     ])
 
     precondition(development.isDevelopment)
     precondition(development.buildChannel.displayName == "Development")
-    precondition(development.displayName == "zdraft Dev")
+    precondition(development.displayName == "zDraft Dev")
     precondition(development.bundleIdentifier == "com.bearwang.zdraft.dev")
     precondition(development.applicationSupportDirectoryName == "zdraft Dev")
     precondition(development.defaultResetWindowShortcut == .defaultResetWindowShortcut)
@@ -2237,13 +2237,13 @@ func testApplicationEnvironmentSeparatesDevelopmentFromProduction() {
 
     let production = ApplicationEnvironment(infoDictionary: [
         "ZDraftBuildChannel": "production",
-        "CFBundleDisplayName": "zdraft",
+        "CFBundleDisplayName": "zDraft",
         "CFBundleIdentifier": "com.bearwang.zdraft.app",
         "ZDraftApplicationSupportDirectory": "zdraft"
     ])
 
     precondition(!production.isDevelopment)
-    precondition(production.displayName == "zdraft")
+    precondition(production.displayName == "zDraft")
     precondition(production.bundleIdentifier == "com.bearwang.zdraft.app")
     precondition(production.buildChannel.displayName == "Production")
     precondition(production.defaultResetWindowShortcut == .defaultResetWindowShortcut)
@@ -2254,14 +2254,14 @@ func testApplicationEnvironmentSeparatesDevelopmentFromProduction() {
 
     let unbundledDevelopment = ApplicationEnvironment(infoDictionary: [:])
     precondition(unbundledDevelopment.isDevelopment)
-    precondition(unbundledDevelopment.displayName == "zdraft Dev")
+    precondition(unbundledDevelopment.displayName == "zDraft Dev")
     precondition(unbundledDevelopment.applicationSupportDirectoryURL == development.applicationSupportDirectoryURL)
     precondition(unbundledDevelopment.statusItemAutosaveName == development.statusItemAutosaveName)
 
     let defaultProduction = ApplicationEnvironment(infoDictionary: [
         "ZDraftBuildChannel": "production",
     ])
-    precondition(defaultProduction.displayName == "zdraft")
+    precondition(defaultProduction.displayName == "zDraft")
     precondition(defaultProduction.applicationSupportDirectoryURL == production.applicationSupportDirectoryURL)
     precondition(defaultProduction.bundleIdentifier == production.bundleIdentifier)
     precondition(
@@ -2456,4 +2456,4 @@ try testDynamicSessionCollection()
 try testSessionRecencyAndDraftReordering()
 try testDraftHistoryAndMemoryCommitTogether()
 
-print("zdraft smoke tests passed")
+print("zDraft smoke tests passed")

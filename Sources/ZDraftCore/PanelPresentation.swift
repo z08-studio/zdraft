@@ -45,7 +45,7 @@ public enum PanelPresentation {
         )
     }
 
-    /// Converts the preceding point-based format on the display where zdraft starts.
+    /// Converts the preceding point-based format on the display where zDraft starts.
     /// The old untouched 960 × 560 default adopts the current percentage default.
     public static func percentagePreference(
         migrating preference: PanelSizePreference,

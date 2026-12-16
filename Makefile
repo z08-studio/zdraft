@@ -1,18 +1,18 @@
 .PHONY: build test test-packaging run app configure-dev-signing setup-dev-signing verify-dev-signing dev-app open-dev open-installed verify-app verify-production-app verify-public-app archive notarize-dmg notarize release logo-assets verify-logo-assets clean
 
-APP_NAME ?= zdraft
+APP_NAME ?= zDraft
 EXECUTABLE_NAME := zdraft
 MENUBAR_TEMPLATE_ICON := zdraftMenuBarTemplate.png
 BUILD_CONFIG ?= release
 APP_VERSION ?= $(shell tr -d '[:space:]' < VERSION)
 BUILD_NUMBER ?= $(shell bash Scripts/mac-build-number.sh "$(APP_VERSION)")
 BUNDLE_IDENTIFIER ?= com.bearwang.zdraft.app
-DISPLAY_NAME ?= zdraft
+DISPLAY_NAME ?= $(APP_NAME)
 BUILD_CHANNEL ?= production
 APPLICATION_SUPPORT_DIRECTORY ?= zdraft
 APP_ICON_RESOURCE ?= zdraft.icns
 APP_ICON_PLIST_VALUE ?= zdraft
-DEV_APP_NAME := zdraft Dev
+DEV_APP_NAME := zDraft Dev
 DEV_APPLICATION_SUPPORT_DIRECTORY := zdraft Dev
 GIT_COMMIT ?= $(shell git rev-parse HEAD 2>/dev/null || printf 'unknown')
 GIT_COMMIT_DATE ?= $(shell git show -s --format=%cI HEAD 2>/dev/null || true)
@@ -117,7 +117,7 @@ open-dev: dev-app
 	open "$(DEV_APP_NAME).app"
 
 open-installed:
-	open "/Applications/zdraft.app"
+	open -b com.bearwang.zdraft.app
 
 verify-app:
 	test -x "$(MACOS_DIR)/$(EXECUTABLE_NAME)"
@@ -145,7 +145,7 @@ verify-production-app: verify-app
 	test "$(BUILD_NUMBER)" = "$$(bash Scripts/mac-build-number.sh "$(APP_VERSION)")"
 	/usr/libexec/PlistBuddy -c "Print :SUFeedURL" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "https://zdraft.app/downloads/appcast.xml"
 	/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "com.bearwang.zdraft.app"
-	/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "zdraft"
+	/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "zDraft"
 	/usr/libexec/PlistBuddy -c "Print :ZDraftBuildChannel" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "production"
 	/usr/libexec/PlistBuddy -c "Print :ZDraftApplicationSupportDirectory" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "zdraft"
 
@@ -177,4 +177,4 @@ verify-logo-assets:
 	swift Scripts/verify-logo-assets.swift
 
 clean:
-	rm -rf .build "zdraft.app" "$(DEV_APP_NAME).app" "$(DIST_DIR)"
+	rm -rf .build "zDraft.app" "$(DEV_APP_NAME).app" "$(DIST_DIR)"

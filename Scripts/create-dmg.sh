@@ -13,9 +13,9 @@ mkdir -p "$(dirname "$output")"
 staging="$(mktemp -d "$(dirname "$output")/.zdraft-dmg.XXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 mkdir "$staging/contents"
-ditto "$app" "$staging/contents/zdraft.app"
+ditto "$app" "$staging/contents/zDraft.app"
 ln -s /Applications "$staging/contents/Applications"
-hdiutil create -volname Zdraft -fs HFS+ -format UDZO -srcfolder "$staging/contents" "$staging/installer.dmg"
+hdiutil create -volname zDraft -fs HFS+ -format UDZO -srcfolder "$staging/contents" "$staging/installer.dmg"
 if [[ "$identity" == - ]]; then
   codesign --sign - --identifier com.bearwang.zdraft.diskimage "$staging/installer.dmg"
 else
@@ -26,4 +26,4 @@ hdiutil verify "$staging/installer.dmg"
 # A rebuilt DMG invalidates the previous signatures, even at the same version.
 rm -f "${output%.dmg}.appcast.xml"
 mv -f "$staging/installer.dmg" "$output"
-printf 'Created %s. Open it and drag Zdraft to Applications.\n' "$output"
+printf 'Created %s. Open it and drag zDraft to Applications.\n' "$output"

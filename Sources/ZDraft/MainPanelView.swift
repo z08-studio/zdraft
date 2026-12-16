@@ -1966,14 +1966,14 @@ struct MainPanelTitleView: View {
     var isDevelopment = ApplicationEnvironment.current.isDevelopment
 
     static var windowTitle: String {
-        ApplicationEnvironment.current.isDevelopment ? "Zdraft Dev" : "Zdraft"
+        ApplicationEnvironment.current.displayName
     }
 
     var body: some View {
         HStack(spacing: 6) {
             ZDraftBrandMark(size: 19)
 
-            Text("Zdraft")
+            Text(ApplicationEnvironment.productName)
                 .font(.system(size: 16.5, weight: .semibold))
                 .tracking(-0.35)
                 .foregroundStyle(ZDraftTheme.Palette.textPrimary)
@@ -1993,6 +1993,6 @@ struct MainPanelTitleView: View {
         .padding(.leading, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isDevelopment ? "Zdraft Dev" : "Zdraft")
+        .accessibilityLabel(ApplicationEnvironment.productDisplayName(isDevelopment: isDevelopment))
     }
 }

@@ -148,18 +148,18 @@ cat > "$fixture/fake-make.sh" <<'SH'
 printf '%s\n' "$@" > forwarded-arguments
 SH
 chmod +x "$fixture/fake-make.sh"
-mkdir -p "$fixture/zdraft Dev.app"
+mkdir -p "$fixture/zDraft Dev.app"
 git -C "$fixture" config --local zdraft.devSigningIdentity "$other_hash"
 rejects 'Missing or invalid' env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL -u MAKEFILES \
     /usr/bin/make -s --no-print-directory -C "$fixture" dev-app MAKE=./fake-make.sh
-[[ -d "$fixture/zdraft Dev.app" && ! -e "$fixture/forwarded-arguments" ]] || {
+[[ -d "$fixture/zDraft Dev.app" && ! -e "$fixture/forwarded-arguments" ]] || {
     printf 'FAIL: missing pinned identity reached app packaging\n' >&2; exit 1
 }
 checks=$((checks + 1))
 git -C "$fixture" config --local zdraft.devSigningIdentity "$apple_hash"
 env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL -u MAKEFILES /usr/bin/make -s --no-print-directory -C "$fixture" dev-app MAKE=./fake-make.sh
 for argument in "SIGNING_IDENTITY=$apple_hash" BUNDLE_IDENTIFIER=com.bearwang.zdraft.dev \
-    'APPLICATION_SUPPORT_DIRECTORY=zdraft Dev' BUILD_CHANNEL=development; do
+    'DISPLAY_NAME=zDraft Dev' 'APPLICATION_SUPPORT_DIRECTORY=zdraft Dev' BUILD_CHANNEL=development; do
     grep -Fx -- "$argument" "$fixture/forwarded-arguments" >/dev/null || { printf 'FAIL: missing forwarded argument: %s\n' "$argument" >&2; exit 1; }
     checks=$((checks + 1))
 done

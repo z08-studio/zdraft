@@ -81,7 +81,7 @@ func writeAppIconSVG() throws {
       </g>
     """
     try svgDocument(
-        title: "zdraft app icon",
+        title: "zDraft app icon",
         description: "A refined purple swan with soft lavender shading, a delicate edge highlight, and a small shadow on midnight blue.",
         artwork: appArtwork
     ).write(to: appIconSource, atomically: true, encoding: .utf8)
