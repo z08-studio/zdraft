@@ -116,5 +116,7 @@ struct WorkspaceTransferView: View {
 }
 
 private extension UTType {
-    static let workspaceArchive = UTType(exportedAs: "com.bearwang.zdraft.workspace", conformingTo: .zip)
+    // SwiftPM runs outside the app bundle, so its file panels need an extension-based type too.
+    static let workspaceArchive = UTType(filenameExtension: "zdraft")
+        ?? UTType(exportedAs: "com.bearwang.zdraft.workspace", conformingTo: .zip)
 }

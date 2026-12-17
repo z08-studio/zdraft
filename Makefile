@@ -131,6 +131,7 @@ verify-app:
 	test -f "$(RESOURCES_DIR)/$(APP_ICON_RESOURCE)"
 	test -f "$(RESOURCES_DIR)/$(MENUBAR_TEMPLATE_ICON)"
 	cmp writing-prompts.json "$(RESOURCES_DIR)/writing-prompts.json"
+	/usr/libexec/PlistBuddy -c "Print :UTExportedTypeDeclarations:0:UTTypeTagSpecification:public.filename-extension:0" "$(CONTENTS_DIR)/Info.plist" | grep -Fx zdraft
 	/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "$(EXECUTABLE_NAME)"
 	/usr/libexec/PlistBuddy -c "Print :CFBundleName" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "$(DISPLAY_NAME)"
 	/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$(CONTENTS_DIR)/Info.plist" | grep -Fx "$(APP_ICON_PLIST_VALUE)"

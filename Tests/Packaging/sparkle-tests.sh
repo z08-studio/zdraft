@@ -16,6 +16,10 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 cp /usr/bin/true "$contents/MacOS/zdraft"
 cp Packaging/Info.plist "$plist"
 bash Scripts/embed-sparkle.sh "$sparkle" "$contents" - production
+# Check the parsed bundle after PlistBuddy merges the updater settings. Duplicate keys can hide a declaration.
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :UTExportedTypeDeclarations:0:UTTypeIdentifier' "$plist")" == com.bearwang.zdraft.workspace ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :UTExportedTypeDeclarations:0:UTTypeTagSpecification:public.filename-extension:0' "$plist")" == zdraft ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :UTExportedTypeDeclarations:1:UTTypeIdentifier' "$plist")" == com.bearwang.zdraft.draft-order ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$plist")" == https://zdraft.app/downloads/appcast.xml ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :SURequireSignedFeed' "$plist")" == true ]]
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :SUScheduledCheckInterval' "$plist")" == 86400 ]]
