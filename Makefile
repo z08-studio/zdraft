@@ -60,6 +60,8 @@ app: build verify-logo-assets
 	mkdir -p "$(MACOS_DIR)" "$(RESOURCES_DIR)"
 	cp "$(BIN_PATH)/$(EXECUTABLE_NAME)" "$(MACOS_DIR)/$(EXECUTABLE_NAME)"
 	cp writing-prompts.json "$(RESOURCES_DIR)/writing-prompts.json"
+	cp .build/checkouts/ZIPFoundation/LICENSE "$(RESOURCES_DIR)/ZIPFoundation-LICENSE"
+	cp -R "$(BIN_PATH)/ZIPFoundation_ZIPFoundation.bundle" "$(RESOURCES_DIR)/"
 	cp Packaging/Info.plist "$(CONTENTS_DIR)/Info.plist"
 	bash Scripts/embed-sparkle.sh "$(SPARKLE_DIR)" "$(CONTENTS_DIR)" "$(SIGNING_IDENTITY)" "$(BUILD_CHANNEL)"
 	@if [ "$(BUILD_CHANNEL)" = "development" ]; then \
@@ -123,6 +125,8 @@ verify-app:
 	test -x "$(MACOS_DIR)/$(EXECUTABLE_NAME)"
 	test -x "$(CONTENTS_DIR)/Frameworks/Sparkle.framework/Versions/Current/Autoupdate"
 	test -f "$(RESOURCES_DIR)/Sparkle-LICENSE"
+	test -f "$(RESOURCES_DIR)/ZIPFoundation-LICENSE"
+	test -f "$(RESOURCES_DIR)/ZIPFoundation_ZIPFoundation.bundle/Contents/Resources/PrivacyInfo.xcprivacy"
 	otool -l "$(MACOS_DIR)/$(EXECUTABLE_NAME)" | grep -F '@executable_path/../Frameworks'
 	test -f "$(RESOURCES_DIR)/$(APP_ICON_RESOURCE)"
 	test -f "$(RESOURCES_DIR)/$(MENUBAR_TEMPLATE_ICON)"

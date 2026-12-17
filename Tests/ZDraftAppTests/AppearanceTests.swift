@@ -506,7 +506,11 @@ final class AppearanceTests: XCTestCase {
                     configStore: fixture.config,
                     usageStatisticsStore: fixture.usage,
                     editorViewModel: fixture.editor,
-                    initialTab: .privacy
+                    initialTab: .privacy,
+                    localDatabase: fixture.database,
+                    transfer: WorkspaceTransfer(database: fixture.database, drafts: fixture.drafts,
+                                                config: fixture.config, usage: fixture.usage,
+                                                commitEditing: { true }, checkpoint: {}, didReplace: {})
                 )
             )
             let privacySettingsWindow = testWindow(
@@ -711,6 +715,8 @@ final class AppearanceTests: XCTestCase {
 @MainActor
 private final class AppearanceFixture {
     let directory: URL
+    let database: LocalDatabase
+    let drafts: SourceDraftStore
     let config: ConfigStore
     let usage: UsageStatisticsStore
     let editor: EditorViewModel
@@ -718,14 +724,14 @@ private final class AppearanceFixture {
     init(mode: AppAppearanceMode) throws {
         directory = FileManager.default.temporaryDirectory
             .appending(path: "appearance-tests-\(UUID())")
-        let database = LocalDatabase(fileURL: directory.appending(path: "state.sqlite"))
+        database = LocalDatabase(fileURL: directory.appending(path: "state.sqlite"))
         config = ConfigStore(fileURL: directory.appending(path: "config.json"))
         config.configuration.appearanceMode = mode
         usage = UsageStatisticsStore(
             database: database,
             legacyFileURL: directory.appending(path: "no-legacy-statistics.json")
         )
-        let drafts = SourceDraftStore(
+        drafts = SourceDraftStore(
             database: database,
             legacyFileURL: directory.appending(path: "no-legacy-drafts.json")
         )

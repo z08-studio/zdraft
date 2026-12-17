@@ -26,6 +26,8 @@ final class SettingsWindowController {
         window.contentView = NSHostingView(rootView: rootView)
     }
 
+    func close() { window.close() }
+
     func show() {
         NSApp.unhide(nil)
         NSApp.activate(ignoringOtherApps: true)

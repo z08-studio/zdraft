@@ -20,6 +20,13 @@ For optional AI tools, open **Settings → AI Providers**. Add OpenAI, Claude, G
 
 Your provider may charge for requests. Polish can send related excerpts from your writing history. [See what leaves your Mac](PRIVACY.md).
 
+## Move to another Mac
+
+1. On the original Mac, open **Settings → Privacy & data → Export Data**. Save the `.zdraft` file somewhere private and transfer it to the new Mac.
+2. On the new Mac, choose **Import Data** in the same settings. Check the export date and message counts. Choose **Import & Replace** to open the imported workspace.
+
+Import permanently replaces the destination’s drafts, archive, recovery snapshots, activity, vocabulary, preferences and shortcuts. To keep that Mac’s existing work, export it separately first. zDraft makes no automatic copy. Exports are unencrypted and exclude AI connections and API keys. Set up your provider separately on a new Mac.
+
 ## Build from source
 
 With Xcode and Swift 6 or later installed, run the following commands.

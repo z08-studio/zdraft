@@ -28,6 +28,7 @@ struct SettingsView: View {
     let editorViewModel: EditorViewModel
     @ObservedObject var providerSettings: ProviderSettingsStore
     let localDatabase: LocalDatabase?
+    let transfer: WorkspaceTransfer?
     @ObservedObject private var updates: ApplicationUpdater
     let showEditor: () -> Void
 
@@ -54,6 +55,7 @@ struct SettingsView: View {
         navigation: SettingsNavigationStore? = nil,
         localDatabase: LocalDatabase? = nil,
         updates: ApplicationUpdater = ApplicationUpdater(),
+        transfer: WorkspaceTransfer? = nil,
         showEditor: @escaping () -> Void = {}
     ) {
         self.configStore = configStore
@@ -61,6 +63,7 @@ struct SettingsView: View {
         self.editorViewModel = editorViewModel
         self.providerSettings = providerSettings
         self.localDatabase = localDatabase
+        self.transfer = transfer
         self.updates = updates
         self.showEditor = showEditor
         _draft = State(initialValue: configStore.configuration)
@@ -270,7 +273,9 @@ struct SettingsView: View {
         case .privacy:
             PrivacySettings(editor: editorViewModel, providers: providerSettings, usage: usageStatisticsStore,
                             database: localDatabase, vocabularyCount: draft.polishVocabulary.count,
-                            showEditor: showEditor) {
+                            transfer: transfer, flushSettings: {
+                                if autoSaveTask != nil { saveDraftImmediately() }
+                            }, showEditor: showEditor) {
                 selectedTab = $0
             }
         case .about:

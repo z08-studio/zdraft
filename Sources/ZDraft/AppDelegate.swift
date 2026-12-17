@@ -11,8 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private var statusItem: NSStatusItem?
     private var mainWindowController: MainWindowController?
     private var writingWindowController: WritingWindowController?
-    private let documentState = DraftDocumentState()
-    private let writingWindowState = WritingWindowState()
+    private var documentState = DraftDocumentState()
+    private var writingWindowState = WritingWindowState()
+    private var providerSubscription: AnyCancellable?
     private var settingsController: SettingsWindowController?
     private let settingsNavigation = SettingsNavigationStore()
     private let updates = ApplicationUpdater()
@@ -63,8 +64,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             fileURL: applicationSupportDirectory.appending(path: "local-data.sqlite")
         )
         self.localDatabase = localDatabase
-        let sourceDraftStore = SourceDraftStore(database: localDatabase)
-        self.sourceDraftStore = sourceDraftStore
         let usageStatisticsStore = UsageStatisticsStore(
             database: localDatabase,
             legacyFileURL: applicationSupportDirectory.appending(path: "usage-statistics.json")
@@ -75,6 +74,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         )
         self.appUsageSessionTracker = appUsageSessionTracker
         observeWorkspaceAvailabilityForUsageTracking()
+        mainWindowController = MainWindowController(
+            rootView: makeWorkspace(localDatabase: localDatabase, usageStatisticsStore: usageStatisticsStore),
+            titlebarAccessoryView: MainPanelTitlebarControlsView(
+                configStore: configStore,
+                resetMainWindow: { [weak self] in self?.resetMainWindow() },
+                openSettings: { [weak self] in self?.showSettings() }
+            ),
+            configStore: configStore,
+            updates: updates
+        )
+
+        configureStatusItem()
+        configureShortcuts()
+        mainWindowController?.show()
+        if NSApp.isActive, !workspaceUsageIsPaused {
+            appUsageSessionTracker.start()
+        }
+    }
+
+    private func makeWorkspace(
+        localDatabase: LocalDatabase,
+        usageStatisticsStore: UsageStatisticsStore
+    ) -> MainPanelView {
+        let applicationSupportDirectory = ApplicationEnvironment.current.applicationSupportDirectoryURL
+        let sourceDraftStore = SourceDraftStore(database: localDatabase)
+        self.sourceDraftStore = sourceDraftStore
         let draftSnapshotStore = DraftSnapshotStore(
             database: localDatabase,
             legacyFileURL: applicationSupportDirectory.appending(path: "draft-snapshots.jsonl")
@@ -95,7 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             canUseCloudTranslation: false
         )
         self.viewModel = viewModel
-        providerSettings.$accessRevision
+        providerSubscription = providerSettings.$accessRevision
             .sink { [weak self, weak viewModel] revision in
                 guard let self else { return }
                 viewModel?.refreshProviderAccess(
@@ -105,31 +130,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                     connectionRevision: revision
                 )
             }
-            .store(in: &cancellables)
-        mainWindowController = MainWindowController(
-            rootView: MainPanelView(
-                viewModel: viewModel,
-                providerSettings: providerSettings,
-                openProviderSettings: { [weak self] in self?.showProviderSettings() },
-                documentState: documentState,
-                writingWindowState: writingWindowState,
-                openWritingWindow: { [weak self] draftID in self?.openWritingWindow(draftID: draftID) }
-            ),
-            titlebarAccessoryView: MainPanelTitlebarControlsView(
-                configStore: configStore,
-                resetMainWindow: { [weak self] in self?.resetMainWindow() },
-                openSettings: { [weak self] in self?.showSettings() }
-            ),
-            configStore: configStore,
-            updates: updates
+        return MainPanelView(
+            viewModel: viewModel,
+            providerSettings: providerSettings,
+            openProviderSettings: { [weak self] in self?.showProviderSettings() },
+            documentState: documentState,
+            writingWindowState: writingWindowState,
+            openWritingWindow: { [weak self] draftID in self?.openWritingWindow(draftID: draftID) }
         )
+    }
 
-        configureStatusItem()
-        configureShortcuts()
+    // Recreate editor bindings, undo stacks and the archive index even if IDs match the previous workspace.
+    private func reloadImportedWorkspace() {
+        guard let localDatabase, let usageStatisticsStore else { return }
+        viewModel?.stop()
+        writingWindowController?.returnToMain()
+        writingWindowController = nil
+        writingWindowState = WritingWindowState()
+        documentState = DraftDocumentState()
+        settingsController?.close()
+        settingsController = nil
+        let workspace = makeWorkspace(localDatabase: localDatabase, usageStatisticsStore: usageStatisticsStore)
+        mainWindowController?.window.contentView = NSHostingView(rootView: workspace)
         mainWindowController?.show()
-        if NSApp.isActive, !workspaceUsageIsPaused {
-            appUsageSessionTracker.start()
-        }
     }
 
     private func stopLaunch(message: String, detail: String) {
@@ -767,8 +790,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     private func showSettings() {
-        guard let usageStatisticsStore, let viewModel else { return }
+        guard let usageStatisticsStore, let viewModel, let localDatabase, let sourceDraftStore else { return }
         if settingsController == nil {
+            let transfer = WorkspaceTransfer(
+                database: localDatabase, drafts: sourceDraftStore, config: configStore, usage: usageStatisticsStore,
+                commitEditing: { viewModel.commitDraftEditing?() != false },
+                checkpoint: { [weak self] in self?.appUsageSessionTracker?.checkpoint() },
+                didReplace: { [weak self] in self?.reloadImportedWorkspace() }
+            )
             settingsController = SettingsWindowController(
                 rootView: SettingsView(
                     configStore: configStore,
@@ -778,6 +807,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                     navigation: settingsNavigation,
                     localDatabase: localDatabase,
                     updates: updates,
+                    transfer: transfer,
                     showEditor: { [weak self] in self?.showEditorWindow() }
                 )
             )

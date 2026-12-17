@@ -54,26 +54,11 @@ final class ConfigStore: ObservableObject {
 
     func save(_ candidate: AppConfiguration) -> Bool {
         do {
-            try PolishConfiguration.validatePreferences(
-                candidate.writingPreferences,
-                vocabulary: candidate.polishVocabulary
-            )
-        }
-        catch {
+            try validate(candidate)
+        } catch {
             lastError = error.localizedDescription
             configuration = persistedConfiguration
             return false
-        }
-        let changedActions = ShortcutAction.allCases.filter {
-            candidate[keyPath: $0.keyPath] != persistedConfiguration[keyPath: $0.keyPath]
-        }
-        if !changedActions.isEmpty {
-            let issues = ShortcutValidation.issues(in: candidate, systemShortcuts: ShortcutValidation.enabledSystemShortcuts())
-            if let action = changedActions.first(where: { issues[$0] != nil }), let issue = issues[action] {
-                lastError = "\(action.title): \(issue)"
-                configuration = persistedConfiguration
-                return false
-            }
         }
         do {
             try writeConfiguration(candidate, fileURL)
@@ -82,10 +67,43 @@ final class ConfigStore: ObservableObject {
             configuration = persistedConfiguration
             return false
         }
+        publish(candidate)
+        return true
+    }
+
+    func importSettings(_ candidate: AppConfiguration, during replacement: (() throws -> Void) throws -> Void) throws {
+        try validate(candidate)
+        // Publish only after the workspace transaction succeeds. Observers may write settings themselves.
+        var wroteSettings = false
+        do {
+            try replacement {
+                try writeConfiguration(candidate, fileURL)
+                wroteSettings = true
+            }
+        } catch {
+            // SQLite can still reject COMMIT after the atomic settings write (for example, disk full).
+            if wroteSettings { try writeConfiguration(persistedConfiguration, fileURL) }
+            throw error
+        }
+        publish(candidate)
+    }
+
+    private func publish(_ candidate: AppConfiguration) {
         persistedConfiguration = candidate
         configuration = candidate
         lastError = nil
-        return true
+    }
+
+    private func validate(_ candidate: AppConfiguration) throws {
+        try PolishConfiguration.validatePreferences(candidate.writingPreferences, vocabulary: candidate.polishVocabulary)
+        let changedActions = ShortcutAction.allCases.filter {
+            candidate[keyPath: $0.keyPath] != persistedConfiguration[keyPath: $0.keyPath]
+        }
+        guard !changedActions.isEmpty else { return }
+        let issues = ShortcutValidation.issues(in: candidate, systemShortcuts: ShortcutValidation.enabledSystemShortcuts())
+        if let action = changedActions.first(where: { issues[$0] != nil }), let issue = issues[action] {
+            throw LocalDatabaseError.operationFailed("\(action.title): \(issue)")
+        }
     }
 
     private static func writeConfiguration(_ configuration: AppConfiguration, to fileURL: URL) throws {

@@ -98,6 +98,12 @@ final class UsageStatisticsStore: ObservableObject {
         save()
     }
 
+    func didImport(_ imported: UsageStatistics, at date: Date = Date()) {
+        lastResetAt = date
+        statistics = imported
+        lastError = nil
+    }
+
     func clear(at date: Date = Date()) {
         var cleared = UsageStatistics()
         cleared.beginOutcomeRecording(at: date)

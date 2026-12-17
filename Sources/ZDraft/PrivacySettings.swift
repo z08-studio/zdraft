@@ -12,6 +12,8 @@ struct PrivacySettings: View {
     @ObservedObject var usage: UsageStatisticsStore
     let database: LocalDatabase?
     let vocabularyCount: Int
+    let transfer: WorkspaceTransfer?
+    let flushSettings: () -> Void
     let showEditor: () -> Void
     let open: (SettingsTab) -> Void
 
@@ -41,6 +43,9 @@ struct PrivacySettings: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                if let transfer {
+                    WorkspaceTransferView(transfer: transfer, flushSettings: flushSettings)
+                }
                 providerGroup
                 GroupBox("On this Mac") {
                     VStack(alignment: .leading, spacing: 13) {

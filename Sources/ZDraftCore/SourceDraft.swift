@@ -40,6 +40,11 @@ public struct SourceDraft: Codable, Equatable, Identifiable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let id = try container.decode(UUID.self, forKey: .id)
+        if decoder.userInfo[.workspaceImport] != nil {
+            for key in [CodingKeys.sessionID, .text, .createdAt, .updatedAt] where try container.decodeNil(forKey: key) {
+                throw DecodingError.dataCorruptedError(forKey: key, in: container, debugDescription: "Incomplete message.")
+            }
+        }
         self.init(
             id: id,
             sessionID: try container.decodeIfPresent(UUID.self, forKey: .sessionID) ?? id,
@@ -96,7 +101,7 @@ public struct DraftHistoryEntry: Codable, Equatable, Identifiable, Sendable {
     public let id: UUID
     public let text: String
     public let createdAt: Date
-    public let closedAt: Date
+    public internal(set) var closedAt: Date
     public let customTitle: String?
 
     public init(draft: SourceDraft, closedAt: Date = Date()) {
@@ -255,13 +260,19 @@ public struct SourceDraftCollection: Codable, Equatable, Sendable {
         guard version <= Self.currentVersion else {
             throw DecodingError.dataCorruptedError(forKey: .version, in: container, debugDescription: "This draft workspace requires a newer zDraft.")
         }
-        self.init(
-            version: version,
-            selectedDraftID: try container.decodeIfPresent(UUID.self, forKey: .selectedDraftID),
-            drafts: try container.decode([SourceDraft].self, forKey: .drafts),
-            sessions: try container.decodeIfPresent([DraftSession].self, forKey: .sessions),
-            selectedSessionID: try container.decodeIfPresent(UUID.self, forKey: .selectedSessionID)
-        )
+        let drafts = try container.decode([SourceDraft].self, forKey: .drafts)
+        let sessions = try container.decodeIfPresent([DraftSession].self, forKey: .sessions)
+        let draftID = try container.decodeIfPresent(UUID.self, forKey: .selectedDraftID)
+        let sessionID = try container.decodeIfPresent(UUID.self, forKey: .selectedSessionID)
+        self.init(version: version, selectedDraftID: draftID, drafts: drafts,
+                  sessions: sessions, selectedSessionID: sessionID)
+        if decoder.userInfo[.workspaceImport] != nil {
+            guard version == Self.currentVersion, drafts == self.drafts, sessions == self.sessions,
+                  selectedDraftID == draftID, selectedSessionID == sessionID else {
+                throw DecodingError.dataCorruptedError(forKey: .drafts, in: container,
+                                                       debugDescription: "Inconsistent workspace.")
+            }
+        }
     }
 
     public static var `default`: SourceDraftCollection {

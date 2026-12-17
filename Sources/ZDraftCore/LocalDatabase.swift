@@ -36,6 +36,37 @@ public final class LocalDatabase {
         }
     }
 
+    /// Read every page from the same committed workspace, including edits flushed by the editor.
+    public func workspaceArchive(settings: AppConfiguration, expecting expected: SourceDraftCollection) throws -> WorkspaceArchive {
+        guard isPersistent else { throw LocalDatabaseError.unavailable }
+        return try transaction {
+            guard let workspace = try requireUnchangedWorkspace(expected), let activity = try loadUsageStatistics() else {
+                throw LocalDatabaseError.unavailable
+            }
+            return try WorkspaceArchive(workspace: workspace,
+                                        history: loadDraftHistory(limit: Int(Int32.max)),
+                                        snapshots: loadDraftSnapshots(limit: DraftSnapshotStore.retainedCount),
+                                        activity: activity, settings: settings)
+        }
+    }
+
+    /// Only replace the portable data. Preserve migration markers, legacy files and provider connections.
+    public func replaceWorkspace(with archive: WorkspaceArchive, replacing expected: SourceDraftCollection,
+                                 persistSettings: () throws -> Void) throws {
+        guard isPersistent else { throw LocalDatabaseError.unavailable }
+        try transaction {
+            try requireUnchangedWorkspace(expected)
+            try execute("DELETE FROM draft_history; DELETE FROM draft_snapshots;")
+            try saveState(archive.workspace, key: "source-drafts")
+            try saveState(archive.activity, key: "usage-statistics")
+            for entry in archive.history { try writeHistoryEntry(entry) }
+            for snapshot in archive.snapshots { try writeSnapshot(snapshot) }
+            // An unwritable settings file must abort the replacement before SQLite commits.
+            try persistSettings()
+        }
+        secureFiles()
+    }
+
     public func loadSourceDraftCollection() throws -> SourceDraftCollection? {
         try loadState(key: "source-drafts", as: SourceDraftCollection.self)
     }
@@ -62,17 +93,20 @@ public final class LocalDatabase {
         }
     }
 
-    private func requireUnchangedWorkspace(_ expected: SourceDraftCollection?) throws {
+    @discardableResult
+    private func requireUnchangedWorkspace(_ expected: SourceDraftCollection?) throws -> SourceDraftCollection? {
         // Stored ISO-8601 dates have second precision. Compare the persisted forms,
         // not the in-memory timestamps, which may still include fractional seconds.
         let persistedExpected = try expected.map {
             try decoder.decode(SourceDraftCollection.self, from: encoder.encode($0))
         }
-        guard try loadSourceDraftCollection() == persistedExpected else {
+        let current = try loadSourceDraftCollection()
+        guard current == persistedExpected else {
             throw LocalDatabaseError.operationFailed(
                 "The workspace changed in another app instance. Copy any unsaved edits, then reopen zDraft."
             )
         }
+        return current
     }
 
     /// Archive History and the remaining workspace commit together; a failed Archive never loses a Message.
@@ -175,9 +209,9 @@ public final class LocalDatabase {
 
     public func loadDraftHistory(limit: Int = 50, offset: Int = 0) throws -> [DraftHistoryEntry] {
         try loadRecords(
-            sql: "SELECT payload FROM draft_history ORDER BY closed_at DESC, id DESC LIMIT ? OFFSET \(max(0, offset));",
+            sql: "SELECT payload, closed_at FROM draft_history ORDER BY closed_at DESC, id DESC LIMIT ? OFFSET \(max(0, offset));",
             limit: limit,
-            as: DraftHistoryEntry.self
+            as: DraftHistoryEntry.self, timestamp: \.closedAt
         )
     }
 
@@ -241,6 +275,13 @@ public final class LocalDatabase {
     ) throws {
         guard draft.hasContent else { return }
         let entry = DraftHistoryEntry(draft: draft)
+        try writeHistoryEntry(entry)
+        if learn, let record = WritingMemoryStore.archivedDraftRecord(entry) {
+            try writeWritingMemoryRecord(record, retainedCount: retainedMemoryCount)
+        }
+    }
+
+    private func writeHistoryEntry(_ entry: DraftHistoryEntry) throws {
         let statement = try prepare(
             "INSERT INTO draft_history (id, closed_at, payload) VALUES (?, ?, ?);"
         )
@@ -249,9 +290,6 @@ public final class LocalDatabase {
         sqlite3_bind_double(statement, 2, entry.closedAt.timeIntervalSince1970)
         try bind(try encoder.encode(entry), at: 3, in: statement)
         try stepDone(statement)
-        if learn, let record = WritingMemoryStore.archivedDraftRecord(entry) {
-            try writeWritingMemoryRecord(record, retainedCount: retainedMemoryCount)
-        }
     }
 
     public func countWritingMemoryRecords() throws -> Int {
@@ -272,7 +310,7 @@ public final class LocalDatabase {
     public func loadDraftSnapshots(limit: Int) throws -> [DraftSnapshot] {
         try loadRecords(
             sql: """
-            SELECT payload FROM (
+            SELECT payload, created_at FROM (
                 SELECT payload, created_at
                 FROM draft_snapshots
                 ORDER BY created_at DESC
@@ -280,28 +318,32 @@ public final class LocalDatabase {
             ) ORDER BY created_at ASC;
             """,
             limit: limit,
-            as: DraftSnapshot.self
+            as: DraftSnapshot.self, timestamp: \.createdAt
         )
     }
 
     public func appendDraftSnapshot(_ snapshot: DraftSnapshot, retainedCount: Int) throws {
         try transaction {
-            let statement = try prepare(
-                """
-                INSERT OR REPLACE INTO draft_snapshots
-                    (id, draft_id, created_at, payload)
-                VALUES (?, ?, ?, ?);
-                """
-            )
-            defer { sqlite3_finalize(statement) }
-            try bind(snapshot.id.uuidString, at: 1, in: statement)
-            try bind(snapshot.draftID.uuidString, at: 2, in: statement)
-            sqlite3_bind_double(statement, 3, snapshot.createdAt.timeIntervalSince1970)
-            try bind(try encoder.encode(snapshot), at: 4, in: statement)
-            try stepDone(statement)
+            try writeSnapshot(snapshot)
             try trim(table: "draft_snapshots", retainedCount: retainedCount)
         }
         secureFiles()
+    }
+
+    private func writeSnapshot(_ snapshot: DraftSnapshot) throws {
+        let statement = try prepare(
+            """
+            INSERT OR REPLACE INTO draft_snapshots
+                (id, draft_id, created_at, payload)
+            VALUES (?, ?, ?, ?);
+            """
+        )
+        defer { sqlite3_finalize(statement) }
+        try bind(snapshot.id.uuidString, at: 1, in: statement)
+        try bind(snapshot.draftID.uuidString, at: 2, in: statement)
+        sqlite3_bind_double(statement, 3, snapshot.createdAt.timeIntervalSince1970)
+        try bind(try encoder.encode(snapshot), at: 4, in: statement)
+        try stepDone(statement)
     }
 
     public func clearDraftSnapshots() throws {
@@ -446,7 +488,8 @@ public final class LocalDatabase {
     private func loadRecords<Value: Decodable>(
         sql: String,
         limit: Int,
-        as type: Value.Type
+        as type: Value.Type,
+        timestamp: WritableKeyPath<Value, Date>? = nil
     ) throws -> [Value] {
         let statement = try prepare(sql)
         defer { sqlite3_finalize(statement) }
@@ -458,7 +501,12 @@ public final class LocalDatabase {
             guard status == SQLITE_ROW else {
                 throw error(status: status, operation: "load local records")
             }
-            values.append(try decoder.decode(Value.self, from: data(in: statement, column: 0)))
+            var record = try decoder.decode(Value.self, from: data(in: statement, column: 0))
+            // SQLite retains subsecond ordering that the ISO-8601 payload omits.
+            if let timestamp {
+                record[keyPath: timestamp] = Date(timeIntervalSince1970: sqlite3_column_double(statement, 1))
+            }
+            values.append(record)
         }
     }
 
@@ -471,11 +519,12 @@ public final class LocalDatabase {
         try stepDone(statement)
     }
 
-    private func transaction(_ changes: () throws -> Void) throws {
+    private func transaction<Result>(_ changes: () throws -> Result) throws -> Result {
         try execute("BEGIN IMMEDIATE;")
         do {
-            try changes()
+            let result = try changes()
             try execute("COMMIT;")
+            return result
         } catch {
             try? execute("ROLLBACK;")
             throw error

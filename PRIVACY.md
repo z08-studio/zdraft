@@ -10,6 +10,12 @@ Provider connections, including API keys, are stored in `AI Providers/local.json
 
 When upgrading, choose **Import** under Settings → AI Providers to copy a previous set of connections. Nothing is sent during import. Remove a connection to delete its current entry. Earlier files are kept separately, including when you remove an imported connection. Old sign-in credentials are no longer used. Revoke a provider key with the provider if it should no longer work.
 
+## Manual exports
+
+**Settings → Privacy & data → Export Data** writes one unencrypted `.zdraft` file to the location you choose. It is a ZIP archive containing `workspace.json` with a format version, export date, sessions, messages, archive history, recovery snapshots, writing activity, preferences, shortcuts and vocabulary. Keep it private. Anyone who can read the file can read your writing, including earlier edits. The uncompressed data limit is 512 MiB.
+
+**Import Data** checks the file locally and asks before replacing those records. There is no merge, automatic backup or undo. AI provider files, window positions, caches and retired data such as old writing memory or legacy attachments stay on their original Mac. Exporting and importing make no AI requests.
+
 ## AI requests
 
 The app connects directly to the provider you select, authenticating with your key. Your provider’s pricing and retention policies apply. Testing sends a short sample. Canceling may not prevent a provider from processing a request already sent.

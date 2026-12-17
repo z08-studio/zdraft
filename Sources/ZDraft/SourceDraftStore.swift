@@ -309,6 +309,14 @@ final class SourceDraftStore: ObservableObject {
         }
     }
 
+    /// Detached native editors may deliver a final edit after the imported workspace opens.
+    func retireAfterImport() {
+        loadedSuccessfully = false
+        saveTask?.cancel()
+        historyUpdate?.cancel()
+        embeddingTask?.cancel()
+    }
+
     private func saveDebounced() {
         saveTask?.cancel()
 

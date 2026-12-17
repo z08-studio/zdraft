@@ -103,7 +103,7 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
 
     public static let `default` = AppConfiguration()
 
-    private enum CodingKeys: String, CodingKey {
+    private enum CodingKeys: String, CodingKey, CaseIterable {
         case appearanceMode
         case translucentPanels
         case editorZoomPercentage
@@ -129,6 +129,12 @@ public struct AppConfiguration: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        if decoder.userInfo[.workspaceImport] != nil {
+            for key in CodingKeys.allCases where try container.decodeNil(forKey: key) {
+                throw DecodingError.dataCorruptedError(forKey: key, in: container, debugDescription: "Missing setting.")
+            }
+            _ = try container.decode([PolishVocabularyEntry].self, forKey: .polishVocabulary)
+        }
         appearanceMode = (try? container.decode(AppAppearanceMode.self, forKey: .appearanceMode))
             ?? .system
         translucentPanels = (try? container.decode(Bool.self, forKey: .translucentPanels)) ?? true

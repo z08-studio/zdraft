@@ -13,11 +13,13 @@ let package = Package(
         .executable(name: "ZDraftSmokeTests", targets: ["ZDraftSmokeTests"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0")
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.21")
     ],
     targets: [
         .target(
             name: "ZDraftCore",
+            dependencies: ["ZIPFoundation"],
             path: "Sources/ZDraftCore",
             resources: [.copy("../../writing-prompts.json")],
             linkerSettings: [.linkedLibrary("sqlite3")]
@@ -45,7 +47,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ZDraftAppTests",
-            dependencies: ["ZDraft"],
+            dependencies: ["ZDraft", "ZIPFoundation"],
             path: "Tests/ZDraftAppTests"
         )
     ]
